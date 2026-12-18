@@ -7,6 +7,8 @@ const voucherCode = document.querySelector("#voucher-code");
 const reveal = document.querySelector("#reveal");
 
 const card = document.querySelector(".card");
+const background = document.querySelector(".card-background");
+const scenery = document.querySelector(".scenery");
 const intro = document.querySelector(".intro");
 const art = document.querySelector(".art");
 const gift = document.querySelector(".gift");
@@ -27,6 +29,8 @@ async function openGift(code) {
   const ease = "cubic-bezier(.45, 0, .25, 1)";
   let move;
   let center;
+  let fadeScenery;
+  let closedFrame;
 
   if (!reducedMotion) {
     const start = gift.getBoundingClientRect();
@@ -38,9 +42,13 @@ async function openGift(code) {
     });
     await move.finished;
     center = gift.getBoundingClientRect();
+    fadeScenery = scenery.animate({ opacity: [1, 0] }, {
+      delay: 500, duration: 650, easing: ease, fill: "forwards",
+    });
     await lid.animate({ transform: ["none", "translate(-12px, -39px) rotate(-13deg)"] }, {
       duration: 1150, easing: ease, fill: "forwards",
     }).finished;
+    closedFrame = card.getBoundingClientRect();
   }
 
   voucherCode.textContent = code;
@@ -53,6 +61,15 @@ async function openGift(code) {
 
   if (move) {
     move.cancel();
+    const openFrame = card.getBoundingClientRect();
+    background.animate({
+      top: [`${closedFrame.top - openFrame.top}px`, "0px"],
+      bottom: [`${openFrame.bottom - closedFrame.bottom}px`, "0px"],
+    }, { duration: 900, easing: ease });
+    fadeScenery.cancel();
+    scenery.animate({ opacity: [0, getComputedStyle(scenery).opacity] }, {
+      delay: 400, duration: 500, easing: ease, fill: "backwards",
+    });
     const end = gift.getBoundingClientRect();
     if (end.width > 0) {
       const x = center.x + center.width / 2 - (end.x + end.width / 2);

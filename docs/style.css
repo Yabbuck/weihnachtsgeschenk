@@ -13,12 +13,26 @@ body {
   display: grid;
   place-items: center;
   padding: clamp(16px, 5vw, 48px);
-  background: radial-gradient(ellipse at 50% 12%, #344d37, transparent 65%), #101f1b;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 12%, #344d37, transparent 65%);
 }
 .card {
+  position: relative;
+  isolation: isolate;
   width: min(100%, 560px);
   text-align: center;
   padding: 26px clamp(18px, 6vw, 52px) 40px;
+}
+.card-background {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
   border: 1px solid #a68d566b;
   border-radius: 28px;
   background: radial-gradient(ellipse at top, #294332, #142720 70%);
@@ -29,6 +43,10 @@ body {
   height: 224px;
   max-width: 325px;
   margin: auto;
+}
+.scenery {
+  position: absolute;
+  inset: 0;
   background: radial-gradient(ellipse at 50% 65%, #caab5138, transparent 63%);
 }
 .star { color: #f7d68c; position: absolute; }
@@ -87,7 +105,7 @@ body:has(.opened) { padding-block: 10px; }
   top: calc(50% - 61px);
   transform: scale(var(--gift-scale, .7));
 }
-.opened .star { opacity: var(--gift-scale, .7); }
+.opened .scenery { opacity: var(--gift-scale, .7); }
 #reveal {
   border-top: 1px solid #a68d566b;
   margin-top: 8px;
