@@ -27,7 +27,7 @@ npm.cmd run gutschein -- --slot "01" --name "Vorname" --code "GUTSCHEINCODE"
 npm.cmd run gutschein -- --slot "02" --html "privat/mein-geschenk.html"
 ```
 
-Der erste Aufruf verwendet die bestehende Geschenkbox für einen Spendencode. Der zweite zeigt eine eigene Seite, deren HTML und CSS du frei gestalten kannst. Lege CSS direkt in einem `<style>`-Element ab und bette bei Bedarf Bilder als Data-URLs ein. Die Seite läuft in einem isolierten Rahmen ohne JavaScript oder externe Ressourcen. Jede Zuweisung ersetzt nur die verschlüsselte Datei. Der Link und die QR-PNG bleiben gleich. Nach dem Push auf `main` liefert GitHub Pages die neue Version aus.
+Der erste Aufruf verwendet die bestehende Geschenkbox für einen Spendencode. Lass `--code` weg, um die Box vorab mit dem Namen und einem Hinweis auf den späteren Gutscheincode einzurichten. Der zweite zeigt eine eigene Seite, deren HTML und CSS du frei gestalten kannst. Lege CSS direkt in einem `<style>`-Element ab und bette bei Bedarf Bilder als Data-URLs ein. Die Seite läuft in einem isolierten Rahmen ohne JavaScript oder externe Ressourcen. Jede Zuweisung ersetzt nur die verschlüsselte Datei. Der Link und die QR-PNG bleiben gleich. Nach dem Push auf `main` liefert GitHub Pages die neue Version aus.
 
 ## Veröffentlichung über GitHub Pages
 

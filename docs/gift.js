@@ -69,7 +69,9 @@ async function openGift(code) {
   }
 
   const center = gift.getBoundingClientRect();
-  voucherCode.textContent = code;
+  voucherCode.textContent = code ?? "";
+  document.querySelector("#redemption").hidden = code === null;
+  document.querySelector("#voucher-pending").hidden = code !== null;
   card.classList.add("opened");
   intro.hidden = true;
   reveal.hidden = false;
@@ -143,7 +145,7 @@ async function loadGift() {
     return;
   }
   if (type !== "donation") throw new Error("Unbekannter Geschenktyp.");
-  if (typeof name !== "string" || !name || typeof code !== "string" || !code) {
+  if (typeof name !== "string" || !name || (code !== null && (typeof code !== "string" || !code))) {
     throw new Error("Ungültiges Format");
   }
 

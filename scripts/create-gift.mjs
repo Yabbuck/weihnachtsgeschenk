@@ -12,6 +12,8 @@ export function donationGift(name, code) {
     throw new Error("Bitte gib einen Namen mit höchstens 240 UTF-8-Bytes an.");
   }
 
+  if (code === undefined) return { type: "donation", name: name.trim(), code: null };
+
   const voucherCode = code.trim();
   if (!voucherCode || voucherCode.length > 200 || /[\r\n]/.test(voucherCode)) {
     throw new Error("Bitte gib einen einzeiligen Gutscheincode mit höchstens 200 Zeichen an.");

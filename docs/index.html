@@ -30,13 +30,16 @@
     <section id="reveal" aria-labelledby="gift-title" hidden>
       <h2 id="gift-title" tabindex="-1">Ein Spendengutschein für dich</h2>
       <p>Mit diesem Geschenk entscheidest du, wohin die Spende geht. Bei Effektiv Spenden kannst du eine Hilfsorganisation oder einen Spendenfonds auswählen, der dir am Herzen liegt.</p>
-      <p>Kopiere deinen Gutscheincode und gib ihn beim Einlösen ein.</p>
-      <div class="voucher">
-        <code id="voucher-code"></code>
-        <button id="copy" class="copy" type="button">Code kopieren</button>
+      <p id="voucher-pending" hidden>Dein Gutscheincode erscheint hier, sobald dein Geschenk fertig ist.</p>
+      <div id="redemption">
+        <p>Kopiere deinen Gutscheincode und gib ihn beim Einlösen ein.</p>
+        <div class="voucher">
+          <code id="voucher-code"></code>
+          <button id="copy" class="copy" type="button">Code kopieren</button>
+        </div>
+        <p id="copy-status" role="status"></p>
+        <a class="button" href="https://effektiv-spenden.org/spendengutschein-einloesen/" target="_blank" rel="noopener noreferrer" aria-label="Gutschein einlösen (öffnet in einem neuen Tab)">Gutschein einlösen <span aria-hidden="true">↗</span></a>
       </div>
-      <p id="copy-status" role="status"></p>
-      <a class="button" href="https://effektiv-spenden.org/spendengutschein-einloesen/" target="_blank" rel="noopener noreferrer" aria-label="Gutschein einlösen (öffnet in einem neuen Tab)">Gutschein einlösen <span aria-hidden="true">↗</span></a>
     </section>
   </main>
 </body>
