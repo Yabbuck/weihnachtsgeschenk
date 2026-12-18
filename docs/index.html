@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="theme-color" content="#122621">
+  <title>Frohe Weihnachten</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="gift.js" defer></script>
+</head>
+<body>
+  <main class="card">
+    <div class="art" aria-hidden="true">
+      <span class="star one">✦</span><span class="star two">✧</span>
+      <span class="star three">✦</span><span class="star four">✧</span>
+      <div class="gift"><div class="box"></div><div class="lid"><div class="bow"></div></div></div>
+    </div>
+    <p class="eyebrow">Frohe Weihnachten</p>
+    <h1 id="greeting">Ein Geschenk für dich</h1>
+    <p id="status" role="status">Dein Geschenk wird geladen …</p>
+    <noscript>Bitte aktiviere JavaScript, um deinen Gutschein im Browser öffnen zu können.</noscript>
+    <button id="open" class="button" type="button" hidden>Geschenk öffnen <span aria-hidden="true">✦</span></button>
+    <section id="reveal" aria-labelledby="gift-title" hidden>
+      <h2 id="gift-title" tabindex="-1">Ein Spendengutschein für dich</h2>
+      <p>Mit diesem Geschenk entscheidest du, wohin die Spende geht. Bei Effektiv Spenden kannst du eine Hilfsorganisation oder einen Spendenfonds auswählen, der dir am Herzen liegt.</p>
+      <p>Kopiere deinen Gutscheincode und gib ihn beim Einlösen ein.</p>
+      <div class="voucher">
+        <code id="voucher-code"></code>
+        <button id="copy" class="copy" type="button">Code kopieren</button>
+      </div>
+      <p id="copy-status" role="status"></p>
+      <a class="button" href="https://effektiv-spenden.org/spendengutschein-einloesen/" target="_blank" rel="noopener noreferrer" aria-label="Gutschein einlösen (öffnet in einem neuen Tab)">Gutschein einlösen <span aria-hidden="true">↗</span></a>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "name": "weihnachtsgeschenk",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "gutschein": "node scripts/gutschein.mjs",
+    "demo": "node scripts/demo.mjs"
+  },
+  "dependencies": {
+    "qrcode": "1.5.4"
+  }
+}

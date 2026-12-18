@@ -1,0 +1,20 @@
+# Nur ausdrücklich genannte Projektdateien und verschlüsselte Gutscheine zulassen.
+/*
+!/.gitignore
+!/README.md
+!/package.json
+!/package-lock.json
+!/scripts/
+/scripts/*
+!/scripts/create-gift.mjs
+!/scripts/gutschein.mjs
+!/scripts/demo.mjs
+!/docs/
+/docs/*
+!/docs/.nojekyll
+!/docs/index.html
+!/docs/style.css
+!/docs/gift.js
+!/docs/gifts/
+/docs/gifts/*
+!/docs/gifts/????????????????????????????????.bin
