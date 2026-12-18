@@ -115,7 +115,7 @@ async function loadGift() {
   const [, id, encodedKey] = match;
   const rawKey = Uint8Array.from(atob(encodedKey.replaceAll("-", "+").replaceAll("_", "/")), char => char.charCodeAt(0));
   const key = await crypto.subtle.importKey("raw", rawKey, "AES-GCM", false, ["decrypt"]);
-  const response = await fetch(`gifts/${id}.bin`, { redirect: "error", credentials: "omit" });
+  const response = await fetch(`gifts/${id}.bin`, { redirect: "error", credentials: "omit", cache: "no-store" });
   if (!response.ok) throw new Error("Gutschein fehlt");
   const encrypted = new Uint8Array(await response.arrayBuffer());
   const plaintext = await crypto.subtle.decrypt({
@@ -124,7 +124,25 @@ async function loadGift() {
     additionalData: new TextEncoder().encode(`v2.${id}`),
   }, key, encrypted.subarray(12));
 
-  const { name, code } = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(plaintext));
+  const { type = "donation", name, code, html } = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(plaintext));
+  if (type === "placeholder") {
+    greeting.textContent = "Hier wartet bald dein Geschenk!";
+    status.textContent = "Schau später mit diesem Link wieder vorbei.";
+    return;
+  }
+  if (type === "page" && typeof html === "string" && html.trim()) {
+    const page = document.createElement("iframe");
+    page.className = "custom-gift";
+    page.title = "Dein Weihnachtsgeschenk";
+    page.setAttribute("sandbox", "");
+    page.srcdoc = `<!doctype html><meta charset="utf-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1">
+      <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+      ${html}`;
+    card.replaceWith(page);
+    return;
+  }
+  if (type !== "donation") throw new Error("Unbekannter Geschenktyp.");
   if (typeof name !== "string" || !name || typeof code !== "string" || !code) {
     throw new Error("Ungültiges Format");
   }
