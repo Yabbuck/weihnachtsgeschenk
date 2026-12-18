@@ -6,6 +6,67 @@ const openButton = document.querySelector("#open");
 const voucherCode = document.querySelector("#voucher-code");
 const reveal = document.querySelector("#reveal");
 
+const card = document.querySelector(".card");
+const intro = document.querySelector(".intro");
+const art = document.querySelector(".art");
+const gift = document.querySelector(".gift");
+const lid = document.querySelector(".lid");
+
+function fitOpenGift() {
+  const page = getComputedStyle(document.body);
+  const padding = parseFloat(page.paddingTop) + parseFloat(page.paddingBottom);
+  const contentHeight = card.offsetHeight - art.offsetHeight;
+  const room = document.documentElement.clientHeight - padding - contentHeight;
+  const height = Math.max(0, Math.min(152, room - 2));
+  art.style.setProperty("--art-height", `${height}px`);
+  art.style.setProperty("--gift-scale", height / 190);
+}
+
+async function openGift(code) {
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const ease = "cubic-bezier(.45, 0, .25, 1)";
+  let move;
+  let center;
+
+  if (!reducedMotion) {
+    const start = gift.getBoundingClientRect();
+    const x = document.documentElement.clientWidth / 2 - (start.x + start.width / 2);
+    const y = document.documentElement.clientHeight / 2 - (start.y + start.height / 2);
+    intro.animate({ opacity: [1, 0] }, { duration: 420, fill: "forwards" });
+    move = gift.animate({ translate: ["0 0", `${x}px ${y}px`] }, {
+      duration: 750, easing: ease, fill: "forwards",
+    });
+    await move.finished;
+    center = gift.getBoundingClientRect();
+    await lid.animate({ transform: ["none", "translate(-12px, -39px) rotate(-13deg)"] }, {
+      duration: 1150, easing: ease, fill: "forwards",
+    }).finished;
+  }
+
+  voucherCode.textContent = code;
+  card.classList.add("opened");
+  intro.hidden = true;
+  reveal.hidden = false;
+  fitOpenGift();
+  window.addEventListener("resize", fitOpenGift);
+  new ResizeObserver(fitOpenGift).observe(reveal);
+
+  if (move) {
+    move.cancel();
+    const end = gift.getBoundingClientRect();
+    if (end.width > 0) {
+      const x = center.x + center.width / 2 - (end.x + end.width / 2);
+      const y = center.y + center.height / 2 - (end.y + end.height / 2);
+      gift.animate({
+        translate: [`${x}px ${y}px`, "0 0"],
+        scale: [center.width / end.width, 1],
+      }, { duration: 900, easing: ease });
+    }
+    reveal.animate({ opacity: [0, 1] }, { delay: 520, duration: 420, fill: "backwards" });
+  }
+  document.querySelector("#gift-title").focus({ preventScroll: true });
+}
+
 async function loadGift() {
   const match = /^#v2\.([a-f0-9]{32})\.([A-Za-z0-9_-]{43})$/.exec(location.hash);
   if (!match) {
@@ -37,14 +98,7 @@ async function loadGift() {
   greeting.textContent = `Für dich, ${name}!`;
   status.textContent = "Unter dieser Schleife wartet dein Weihnachtsgeschenk.";
   openButton.hidden = false;
-  openButton.addEventListener("click", () => {
-    voucherCode.textContent = code;
-    document.querySelector(".card").classList.add("opened");
-    reveal.hidden = false;
-    openButton.hidden = true;
-    status.hidden = true;
-    document.querySelector("#gift-title").focus();
-  }, { once: true });
+  openButton.addEventListener("click", () => openGift(code), { once: true });
 }
 
 loadGift().catch(() => {
