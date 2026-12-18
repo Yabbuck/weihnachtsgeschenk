@@ -24,13 +24,31 @@ function fitOpenGift() {
   art.style.setProperty("--gift-scale", height / 190);
 }
 
+function moveLayer(element, before, timing) {
+  const after = element.getBoundingClientRect();
+  const toFrame = rect => ({
+    left: `${rect.left}px`,
+    top: `${rect.top}px`,
+    width: `${rect.width}px`,
+    height: `${rect.height}px`,
+  });
+  const opacity = getComputedStyle(element).opacity;
+  element.classList.add("moving-layer");
+  const motion = element.animate([
+    { ...toFrame(before.rect), opacity: before.opacity },
+    { ...toFrame(after), opacity },
+  ], { ...timing, fill: "both" });
+  return motion.finished.then(() => {
+    element.classList.remove("moving-layer");
+    motion.cancel();
+  });
+}
+
 async function openGift(code) {
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const ease = "cubic-bezier(.45, 0, .25, 1)";
+  const ease = "cubic-bezier(.42, 0, .35, 1)";
   let move;
-  let center;
-  let fadeScenery;
-  let closedFrame;
+  let previous;
 
   if (!reducedMotion) {
     const start = gift.getBoundingClientRect();
@@ -41,35 +59,26 @@ async function openGift(code) {
       duration: 750, easing: ease, fill: "forwards",
     });
     await move.finished;
-    center = gift.getBoundingClientRect();
-    fadeScenery = scenery.animate({ opacity: [1, 0] }, {
-      delay: 500, duration: 650, easing: ease, fill: "forwards",
-    });
     await lid.animate({ transform: ["none", "translate(-12px, -39px) rotate(-13deg)"] }, {
       duration: 1150, easing: ease, fill: "forwards",
     }).finished;
-    closedFrame = card.getBoundingClientRect();
+    previous = [background, scenery].map(element => ({
+      rect: element.getBoundingClientRect(),
+      opacity: getComputedStyle(element).opacity,
+    }));
   }
 
+  const center = gift.getBoundingClientRect();
   voucherCode.textContent = code;
   card.classList.add("opened");
   intro.hidden = true;
   reveal.hidden = false;
   fitOpenGift();
-  window.addEventListener("resize", fitOpenGift);
-  new ResizeObserver(fitOpenGift).observe(reveal);
 
   if (move) {
     move.cancel();
-    const openFrame = card.getBoundingClientRect();
-    background.animate({
-      top: [`${closedFrame.top - openFrame.top}px`, "0px"],
-      bottom: [`${openFrame.bottom - closedFrame.bottom}px`, "0px"],
-    }, { duration: 900, easing: ease });
-    fadeScenery.cancel();
-    scenery.animate({ opacity: [0, getComputedStyle(scenery).opacity] }, {
-      delay: 400, duration: 500, easing: ease, fill: "backwards",
-    });
+    const timing = { duration: 1200, easing: ease };
+    const layers = [background, scenery].map((element, index) => moveLayer(element, previous[index], timing));
     const end = gift.getBoundingClientRect();
     if (end.width > 0) {
       const x = center.x + center.width / 2 - (end.x + end.width / 2);
@@ -77,10 +86,18 @@ async function openGift(code) {
       gift.animate({
         translate: [`${x}px ${y}px`, "0 0"],
         scale: [center.width / end.width, 1],
-      }, { duration: 900, easing: ease });
+      }, { ...timing, fill: "backwards" });
     }
-    reveal.animate({ opacity: [0, 1] }, { delay: 520, duration: 420, fill: "backwards" });
+    const text = reveal.animate({
+      opacity: [0, 1],
+      transform: ["translateY(6px)", "translateY(0)"],
+    }, { delay: 780, duration: 420, easing: ease, fill: "backwards" });
+    await Promise.all([...layers, text.finished]);
   }
+
+  fitOpenGift();
+  window.addEventListener("resize", fitOpenGift);
+  new ResizeObserver(fitOpenGift).observe(reveal);
   document.querySelector("#gift-title").focus({ preventScroll: true });
 }
 
@@ -132,4 +149,3 @@ document.querySelector("#copy").addEventListener("click", async () => {
     feedback.textContent = "Bitte manuell kopieren.";
   }
 });
-

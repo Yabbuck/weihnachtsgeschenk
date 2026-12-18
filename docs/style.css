@@ -49,6 +49,7 @@ body::before {
   inset: 0;
   background: radial-gradient(ellipse at 50% 65%, #caab5138, transparent 63%);
 }
+.moving-layer { position: fixed; inset: auto; }
 .star { color: #f7d68c; position: absolute; }
 .one { left: 17%; top: 28%; font-size: 23px; }
 .two { right: 12%; top: 37%; font-size: 19px; }
