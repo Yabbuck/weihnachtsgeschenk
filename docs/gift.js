@@ -50,8 +50,26 @@ function connectGate(page) {
   if (!button) return;
   const cell = frame.querySelector("[data-gate]");
   const message = frame.querySelector("[data-invitation]");
-  button.addEventListener("click", () => {
-    const open = cell.classList.toggle("is-open");
+  const closeSound = frame.querySelector("[data-gate-close-sound]");
+  let starting = false;
+
+  button.addEventListener("click", async () => {
+    if (starting) return;
+    const open = !cell.classList.contains("is-open");
+    if (open) {
+      closeSound?.pause();
+    } else if (closeSound) {
+      starting = true;
+      closeSound.currentTime = 0;
+      try {
+        await closeSound.play();
+      } catch {
+        // Keep the gate usable when playback is blocked.
+      } finally {
+        starting = false;
+      }
+    }
+    cell.classList.toggle("is-open", open);
     button.setAttribute("aria-expanded", String(open));
     button.textContent = open ? "Zellentür schließen" : "Zellentür öffnen";
     message.setAttribute("aria-hidden", String(!open));
@@ -65,7 +83,7 @@ function createCustomPage(html, boxed) {
   page.setAttribute("sandbox", boxed ? "allow-same-origin" : "");
   page.srcdoc = `<!doctype html><meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; media-src data:; base-uri 'none'; form-action 'none'">
     ${html}`;
   return page;
 }
