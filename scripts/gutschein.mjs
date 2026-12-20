@@ -12,13 +12,13 @@ try {
   const { values } = parseArgs({
     options: {
       reserve: { type: "string" }, slot: { type: "string" }, html: { type: "string" },
-      name: { type: "string" }, code: { type: "string" }, url: { type: "string" },
+      "gift-box": { type: "boolean" }, name: { type: "string" }, code: { type: "string" }, url: { type: "string" },
     },
   });
-  const { reserve, slot, html, name, code, url } = values;
+  const { reserve, slot, html, name, code, url, "gift-box": giftBox } = values;
 
   if (reserve !== undefined) {
-    if (!/^(?:[1-9]|[1-9][0-9])$/.test(reserve) || slot || html || name || code || url) {
+    if (!/^(?:[1-9]|[1-9][0-9])$/.test(reserve) || slot || html || name || code || url || giftBox) {
       throw new Error("Für die Reservierung bitte nur --reserve mit einer Anzahl von 1 bis 99 verwenden.");
     }
     const cards = [];
@@ -47,15 +47,15 @@ ${cards.join("\n")}</html>`, { mode: 0o600 });
     await writeFile(join(slots, "links.txt"), links.join("\n") + "\n", { mode: 0o600 });
     console.log(`Druckbogen und Links für ${reserve} Karten liegen in privat/druckkarten/.`);
   } else if (slot !== undefined) {
-    if (!/^(?:0[1-9]|[1-9][0-9])$/.test(slot) || url || (html && (name || code)) || (!html && !name)) {
+    if (!/^(?:0[1-9]|[1-9][0-9])$/.test(slot) || url || (html && (name || code)) || (!html && (!name || giftBox))) {
       throw new Error('Verwende --slot "01" mit --html "privat/geschenk.html" oder mit --name und optional --code.');
     }
-    const payload = html ? { type: "page", html: await readFile(html, "utf8") } : donationGift(name, code);
+    const payload = html ? { type: giftBox ? "boxed-page" : "page", html: await readFile(html, "utf8") } : donationGift(name, code);
     if (html && !payload.html.trim()) throw new Error("Die Geschenkseite ist leer.");
     await updateGift({ handout: join(slots, slot), site, payload });
     console.log(`Karte ${slot} aktualisiert. Der Zugangslink und der QR-Code bleiben gleich.`);
   } else {
-    if (!name || !code || !url || html) throw new Error('Verwende --reserve 10, --slot "01" oder --name, --code und --url.');
+    if (!name || !code || !url || html || giftBox) throw new Error('Verwende --reserve 10, --slot "01" oder --name, --code und --url.');
     const { handout } = await createGift({ name, code, base: url, site, privateDir });
     console.log(`Link und Druck-QR liegen hier: ${handout}`);
   }

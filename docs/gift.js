@@ -44,7 +44,96 @@ function moveLayer(element, before, timing) {
   });
 }
 
-async function openGift(code) {
+let gateAudio;
+
+async function playGateSound(open) {
+  const Audio = window.AudioContext ?? window.webkitAudioContext;
+  if (!Audio) return;
+  gateAudio ??= new Audio();
+  if (gateAudio.state !== "running") await gateAudio.resume();
+  const context = gateAudio;
+  const start = context.currentTime;
+  const hits = open ? [0, .055, .125, .22, .39] : [.08, .18, .32, .68, .75];
+
+  for (const [index, offset] of hits.entries()) {
+    const time = start + offset;
+    const slam = !open && index === 3;
+    const duration = slam ? .3 : .14;
+    const samples = context.createBuffer(1, Math.ceil(context.sampleRate * duration), context.sampleRate);
+    const noise = samples.getChannelData(0);
+    for (let n = 0; n < noise.length; n++) noise[n] = Math.random() * 2 - 1;
+    const rattle = context.createBufferSource();
+    rattle.buffer = samples;
+    const filter = context.createBiquadFilter();
+    filter.type = "bandpass";
+    filter.frequency.value = slam ? 740 : 2100 + index * 190;
+    filter.Q.value = 1.3;
+    const decay = context.createGain();
+    decay.gain.setValueAtTime(slam ? .26 : .13, time);
+    decay.gain.exponentialRampToValueAtTime(.001, time + duration);
+    rattle.connect(filter).connect(decay).connect(context.destination);
+    rattle.start(time);
+
+    for (const frequency of slam ? [115, 370, 950] : [610 + index * 90, 1370 + index * 160]) {
+      const ring = context.createOscillator();
+      const envelope = context.createGain();
+      ring.type = "triangle";
+      ring.frequency.value = frequency;
+      envelope.gain.setValueAtTime(slam ? .055 : .022, time);
+      envelope.gain.exponentialRampToValueAtTime(.001, time + duration);
+      ring.connect(envelope).connect(context.destination);
+      ring.start(time);
+      ring.stop(time + duration);
+    }
+  }
+}
+
+function connectGate(page) {
+  const frame = page.contentDocument;
+  const button = frame.querySelector("[data-gate-button]");
+  if (!button) return;
+  const cell = frame.querySelector("[data-gate]");
+  const message = frame.querySelector("[data-invitation]");
+  button.addEventListener("click", () => {
+    const open = cell.classList.toggle("is-open");
+    button.setAttribute("aria-expanded", String(open));
+    button.textContent = open ? "Zellentür schließen" : "Zellentür öffnen";
+    message.setAttribute("aria-hidden", String(!open));
+    playGateSound(open).catch(() => {});
+  });
+}
+
+function createCustomPage(html, boxed) {
+  const page = document.createElement("iframe");
+  page.className = "custom-gift";
+  page.title = "Dein Weihnachtsgeschenk";
+  page.setAttribute("sandbox", boxed ? "allow-same-origin" : "");
+  page.srcdoc = `<!doctype html><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+    ${html}`;
+  return page;
+}
+
+async function revealCustomPage(page, reducedMotion) {
+  page.classList.add("gift-crossfade");
+  const ready = new Promise(resolve => page.addEventListener("load", resolve, { once: true }));
+  card.after(page);
+  await ready;
+  connectGate(page);
+  if (!reducedMotion) {
+    const timing = { duration: 650, easing: "ease-in-out", fill: "both" };
+    await Promise.all([
+      card.animate({ opacity: [1, 0] }, timing).finished,
+      page.animate({ opacity: [0, 1] }, timing).finished,
+    ]);
+  }
+  card.remove();
+  page.classList.remove("gift-crossfade");
+  page.contentDocument.querySelector("[data-gate-button]")?.focus({ preventScroll: true });
+}
+
+async function openGift(code, page) {
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const ease = "cubic-bezier(.42, 0, .35, 1)";
   let move;
@@ -66,6 +155,11 @@ async function openGift(code) {
       rect: element.getBoundingClientRect(),
       opacity: getComputedStyle(element).opacity,
     }));
+  }
+
+  if (page) {
+    await revealCustomPage(page, reducedMotion);
+    return;
   }
 
   const center = gift.getBoundingClientRect();
@@ -132,16 +226,16 @@ async function loadGift() {
     status.textContent = "Schau später mit diesem Link wieder vorbei.";
     return;
   }
-  if (type === "page" && typeof html === "string" && html.trim()) {
-    const page = document.createElement("iframe");
-    page.className = "custom-gift";
-    page.title = "Dein Weihnachtsgeschenk";
-    page.setAttribute("sandbox", "");
-    page.srcdoc = `<!doctype html><meta charset="utf-8">
-      <meta name="viewport" content="width=device-width, initial-scale=1">
-      <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
-      ${html}`;
-    card.replaceWith(page);
+  if ((type === "page" || type === "boxed-page") && typeof html === "string" && html.trim()) {
+    const boxed = type === "boxed-page";
+    const page = createCustomPage(html, boxed);
+    if (boxed) {
+      status.textContent = "Unter dieser Schleife wartet dein Weihnachtsgeschenk.";
+      openButton.hidden = false;
+      openButton.addEventListener("click", () => openGift(null, page), { once: true });
+    } else {
+      card.replaceWith(page);
+    }
     return;
   }
   if (type !== "donation") throw new Error("Unbekannter Geschenktyp.");

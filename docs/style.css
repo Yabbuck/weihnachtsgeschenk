@@ -150,7 +150,7 @@ body:has(.opened) { padding-block: 10px; }
   .voucher { padding: 6px 8px; }
 }
 
-body:has(.custom-gift) { display: block; padding: 0; }
+body:has(.custom-gift:not(.gift-crossfade)) { display: block; padding: 0; }
 .custom-gift {
   position: relative;
   display: block;
@@ -159,4 +159,12 @@ body:has(.custom-gift) { display: block; padding: 0; }
   height: 100dvh;
   border: 0;
   background: white;
+}
+
+.custom-gift.gift-crossfade {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  opacity: 0;
+  pointer-events: none;
 }
