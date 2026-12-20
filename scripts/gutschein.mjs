@@ -47,10 +47,10 @@ ${cards.join("\n")}</html>`, { mode: 0o600 });
     await writeFile(join(slots, "links.txt"), links.join("\n") + "\n", { mode: 0o600 });
     console.log(`Druckbogen und Links für ${reserve} Karten liegen in privat/druckkarten/.`);
   } else if (slot !== undefined) {
-    if (!/^(?:0[1-9]|[1-9][0-9])$/.test(slot) || url || (html && (name || code)) || (!html && (!name || giftBox))) {
+    if (!/^(?:0[1-9]|[1-9][0-9])$/.test(slot) || url || (html && (code || (name && !giftBox))) || (!html && (!name || giftBox))) {
       throw new Error('Verwende --slot "01" mit --html "privat/geschenk.html" oder mit --name und optional --code.');
     }
-    const payload = html ? { type: giftBox ? "boxed-page" : "page", html: await readFile(html, "utf8") } : donationGift(name, code);
+    const payload = html ? { type: giftBox ? "boxed-page" : "page", html: await readFile(html, "utf8"), name: name?.trim() } : donationGift(name, code);
     if (html && !payload.html.trim()) throw new Error("Die Geschenkseite ist leer.");
     await updateGift({ handout: join(slots, slot), site, payload });
     console.log(`Karte ${slot} aktualisiert. Der Zugangslink und der QR-Code bleiben gleich.`);

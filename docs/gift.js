@@ -51,18 +51,20 @@ function connectGate(page) {
   const cell = frame.querySelector("[data-gate]");
   const message = frame.querySelector("[data-invitation]");
   const closeSound = frame.querySelector("[data-gate-close-sound]");
+  const openSound = frame.querySelector("[data-gate-open-sound]");
   let starting = false;
 
   button.addEventListener("click", async () => {
     if (starting) return;
     const open = !cell.classList.contains("is-open");
-    if (open) {
-      closeSound?.pause();
-    } else if (closeSound) {
+    const sound = open ? openSound : closeSound;
+    const previousSound = open ? closeSound : openSound;
+    previousSound?.pause();
+    if (sound) {
       starting = true;
-      closeSound.currentTime = 0;
+      sound.currentTime = 0;
       try {
-        await closeSound.play();
+        await sound.play();
       } catch {
         // Keep the gate usable when playback is blocked.
       } finally {
@@ -209,7 +211,8 @@ async function loadGift() {
     const boxed = type === "boxed-page";
     const page = createCustomPage(html, boxed);
     if (boxed) {
-      status.textContent = "Unter dieser Schleife wartet dein Weihnachtsgeschenk.";
+      if (typeof name === "string" && name) greeting.textContent = `Für dich, ${name}!`;
+      status.hidden = true;
       openButton.hidden = false;
       openButton.addEventListener("click", () => openGift(null, page), { once: true });
     } else {

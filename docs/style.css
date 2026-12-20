@@ -175,3 +175,10 @@ body:has(.custom-gift:not(.gift-crossfade)) { display: block; padding: 0; }
   z-index: 3;
   background: #000;
 }
+
+#status[hidden] ~ #open { margin-top: 12px; }
+#open {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+}
