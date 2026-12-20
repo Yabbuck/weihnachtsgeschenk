@@ -168,3 +168,10 @@ body:has(.custom-gift:not(.gift-crossfade)) { display: block; padding: 0; }
   opacity: 0;
   pointer-events: none;
 }
+
+.gift-blackout {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  background: #000;
+}

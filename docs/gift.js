@@ -44,50 +44,6 @@ function moveLayer(element, before, timing) {
   });
 }
 
-let gateAudio;
-
-async function playGateSound(open) {
-  const Audio = window.AudioContext ?? window.webkitAudioContext;
-  if (!Audio) return;
-  gateAudio ??= new Audio();
-  if (gateAudio.state !== "running") await gateAudio.resume();
-  const context = gateAudio;
-  const start = context.currentTime;
-  const hits = open ? [0, .055, .125, .22, .39] : [.08, .18, .32, .68, .75];
-
-  for (const [index, offset] of hits.entries()) {
-    const time = start + offset;
-    const slam = !open && index === 3;
-    const duration = slam ? .3 : .14;
-    const samples = context.createBuffer(1, Math.ceil(context.sampleRate * duration), context.sampleRate);
-    const noise = samples.getChannelData(0);
-    for (let n = 0; n < noise.length; n++) noise[n] = Math.random() * 2 - 1;
-    const rattle = context.createBufferSource();
-    rattle.buffer = samples;
-    const filter = context.createBiquadFilter();
-    filter.type = "bandpass";
-    filter.frequency.value = slam ? 740 : 2100 + index * 190;
-    filter.Q.value = 1.3;
-    const decay = context.createGain();
-    decay.gain.setValueAtTime(slam ? .26 : .13, time);
-    decay.gain.exponentialRampToValueAtTime(.001, time + duration);
-    rattle.connect(filter).connect(decay).connect(context.destination);
-    rattle.start(time);
-
-    for (const frequency of slam ? [115, 370, 950] : [610 + index * 90, 1370 + index * 160]) {
-      const ring = context.createOscillator();
-      const envelope = context.createGain();
-      ring.type = "triangle";
-      ring.frequency.value = frequency;
-      envelope.gain.setValueAtTime(slam ? .055 : .022, time);
-      envelope.gain.exponentialRampToValueAtTime(.001, time + duration);
-      ring.connect(envelope).connect(context.destination);
-      ring.start(time);
-      ring.stop(time + duration);
-    }
-  }
-}
-
 function connectGate(page) {
   const frame = page.contentDocument;
   const button = frame.querySelector("[data-gate-button]");
@@ -99,7 +55,6 @@ function connectGate(page) {
     button.setAttribute("aria-expanded", String(open));
     button.textContent = open ? "Zellentür schließen" : "Zellentür öffnen";
     message.setAttribute("aria-hidden", String(!open));
-    playGateSound(open).catch(() => {});
   });
 }
 
@@ -121,15 +76,21 @@ async function revealCustomPage(page, reducedMotion) {
   card.after(page);
   await ready;
   connectGate(page);
-  if (!reducedMotion) {
-    const timing = { duration: 650, easing: "ease-in-out", fill: "both" };
-    await Promise.all([
-      card.animate({ opacity: [1, 0] }, timing).finished,
-      page.animate({ opacity: [0, 1] }, timing).finished,
-    ]);
+  if (reducedMotion) {
+    card.remove();
+    page.classList.remove("gift-crossfade");
+  } else {
+    const curtain = document.createElement("div");
+    curtain.className = "gift-blackout";
+    curtain.setAttribute("aria-hidden", "true");
+    page.after(curtain);
+    const timing = { duration: 950, easing: "ease-in-out", fill: "both" };
+    await curtain.animate({ opacity: [0, 1] }, timing).finished;
+    card.remove();
+    page.classList.remove("gift-crossfade");
+    await curtain.animate({ opacity: [1, 0] }, { ...timing, delay: 140 }).finished;
+    curtain.remove();
   }
-  card.remove();
-  page.classList.remove("gift-crossfade");
   page.contentDocument.querySelector("[data-gate-button]")?.focus({ preventScroll: true });
 }
 
