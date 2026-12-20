@@ -79,7 +79,7 @@ async function openGift(code) {
 
   if (move) {
     move.cancel();
-    const timing = { duration: 1200, easing: ease };
+    const timing = { duration: 800, easing: ease };
     const layers = [background, scenery].map((element, index) => moveLayer(element, previous[index], timing));
     const end = gift.getBoundingClientRect();
     if (end.width > 0) {
@@ -93,7 +93,7 @@ async function openGift(code) {
     const text = reveal.animate({
       opacity: [0, 1],
       transform: ["translateY(6px)", "translateY(0)"],
-    }, { delay: 780, duration: 420, easing: ease, fill: "backwards" });
+    }, { delay: 500, duration: 300, easing: ease, fill: "backwards" });
     await Promise.all([...layers, text.finished]);
   }
 
